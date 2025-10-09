@@ -1,0 +1,6 @@
+date,transaction,name,memo,amount
+2024-01-01,debit,Salary Payment,Monthly salary,8000
+2024-01-02,debit,Supermarket ABC,Grocery shopping,-150.50
+2024-01-03,debit,Metro Station,Transportation,-6.00
+2024-01-04,debit,Restaurant XYZ,Dinner with friends,-89.00
+2024-01-05,debit,Rent Payment,Monthly rent,-3000
