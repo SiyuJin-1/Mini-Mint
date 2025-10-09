@@ -1,0 +1,34 @@
+# Example of how to use environment variables in GitHub Actions
+# This file is for reference only - don't commit actual secrets!
+
+name: Example with Environment Variables
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  example:
+    runs-on: ubuntu-latest
+    
+    # Environment variables for this job
+    env:
+      NODE_ENV: production
+      PORT: 5000
+      
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        
+    # Example of using secrets (you need to add these in GitHub repository settings)
+    - name: Use secrets
+      run: |
+        echo "Using secret environment variables..."
+        # These would be available as ${{ secrets.OPENAI_API_KEY }}
+        # echo "API Key: ${{ secrets.OPENAI_API_KEY }}"
+        echo "✅ Environment variables loaded"

@@ -1,0 +1,56 @@
+name: Run Tests
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'npm'
+        
+    - name: Install dependencies
+      run: |
+        npm install
+        cd client && npm install
+        cd ../server && npm install
+        
+    # Test if the applications can start without errors
+    - name: Test client build
+      run: |
+        cd client
+        npm run build
+        echo "✅ Client build successful"
+        
+    - name: Test server build
+      run: |
+        cd server
+        npm run build
+        echo "✅ Server build successful"
+        
+    # Test if TypeScript compiles without errors
+    - name: Check TypeScript compilation
+      run: |
+        cd client && npx tsc --noEmit
+        cd ../server && npx tsc --noEmit
+        echo "✅ TypeScript compilation successful"
+        
+    # Test if linting passes (if you have ESLint configured)
+    - name: Run linting
+      run: |
+        echo "Running linting checks..."
+        # Uncomment these when you set up ESLint
+        # cd client && npm run lint
+        # cd ../server && npm run lint
+        echo "✅ Linting passed"

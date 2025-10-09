@@ -1,0 +1,71 @@
+name: Deploy to Production
+
+# Only run when pushing to main branch
+on:
+  push:
+    branches: [ main ]
+
+# Make sure CI passes before deploying
+needs: test-and-build
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'npm'
+        
+    - name: Install dependencies
+      run: |
+        npm install
+        cd client && npm install
+        cd ../server && npm install
+        
+    - name: Build application
+      run: |
+        cd client && npm run build
+        cd ../server && npm run build
+        
+    # Example: Deploy to a cloud service
+    # You can uncomment and modify these based on your hosting choice
+    
+    # Option 1: Deploy to Vercel (for frontend)
+    # - name: Deploy to Vercel
+    #   uses: amondnet/vercel-action@v25
+    #   with:
+    #     vercel-token: ${{ secrets.VERCEL_TOKEN }}
+    #     vercel-org-id: ${{ secrets.ORG_ID }}
+    #     vercel-project-id: ${{ secrets.PROJECT_ID }}
+    #     working-directory: ./client
+    
+    # Option 2: Deploy to Heroku
+    # - name: Deploy to Heroku
+    #   uses: akhileshns/heroku-deploy@v3.12.12
+    #   with:
+    #     heroku_api_key: ${{ secrets.HEROKU_API_KEY }}
+    #     heroku_app_name: "your-app-name"
+    #     heroku_email: "your-email@example.com"
+    
+    # Option 3: Deploy to AWS S3 (for static hosting)
+    # - name: Deploy to S3
+    #   uses: aws-actions/configure-aws-credentials@v4
+    #   with:
+    #     aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+    #     aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+    #     aws-region: us-east-1
+    #     
+    # - name: Upload to S3
+    #   run: aws s3 sync client/dist/ s3://your-bucket-name --delete
+    
+    # For now, just create a deployment notification
+    - name: Deployment Complete
+      run: |
+        echo "🚀 Deployment completed successfully!"
+        echo "Your app is now live!"

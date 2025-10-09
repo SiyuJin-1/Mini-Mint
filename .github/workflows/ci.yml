@@ -1,0 +1,88 @@
+name: CI/CD Pipeline
+
+# When to run this workflow
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+# Jobs to run
+jobs:
+  # Job 1: Test and Build
+  test-and-build:
+    # Run on Ubuntu (you can also use Windows or macOS)
+    runs-on: ubuntu-latest
+    
+    # Steps to run
+    steps:
+    # Step 1: Checkout your code
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    # Step 2: Setup Node.js
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'npm'
+        
+    # Step 3: Install dependencies
+    - name: Install root dependencies
+      run: npm install
+      
+    - name: Install client dependencies
+      run: cd client && npm install
+      
+    - name: Install server dependencies
+      run: cd server && npm install
+      
+    # Step 4: Run tests (if you have any)
+    - name: Run tests
+      run: |
+        echo "Running tests..."
+        # Add your test commands here when you create tests
+        # npm test
+        # cd client && npm test
+        # cd server && npm test
+        
+    # Step 5: Build the application
+    - name: Build client
+      run: cd client && npm run build
+      
+    - name: Build server
+      run: cd server && npm run build
+      
+    # Step 6: Upload build artifacts (optional)
+    - name: Upload build artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: build-files
+        path: |
+          client/dist/
+          server/dist/
+        retention-days: 7
+
+  # Job 2: Security Check (optional but recommended)
+  security-check:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'npm'
+        
+    - name: Install dependencies
+      run: npm install
+      
+    - name: Run security audit
+      run: npm audit --audit-level moderate
+      
+    - name: Check for vulnerabilities
+      run: |
+        cd client && npm audit --audit-level moderate
+        cd ../server && npm audit --audit-level moderate
