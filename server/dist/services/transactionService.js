@@ -1,34 +1,34 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.TransactionService = void 0;
-// 模拟数据库 - 在实际项目中这里会连接真实数据库
+// Mock database - In a real project, this would connect to an actual database
 let transactions = [
     {
         id: '1',
-        description: '工资',
+        description: 'Salary',
         amount: 8000,
         type: 'income',
-        category: '工资',
+        category: 'Salary',
         date: '2024-01-01',
         createdAt: '2024-01-01T00:00:00Z',
         updatedAt: '2024-01-01T00:00:00Z'
     },
     {
         id: '2',
-        description: '超市购物',
+        description: 'Grocery Shopping',
         amount: -200.50,
         type: 'expense',
-        category: '食品',
+        category: 'Food',
         date: '2024-01-02',
         createdAt: '2024-01-02T00:00:00Z',
         updatedAt: '2024-01-02T00:00:00Z'
     },
     {
         id: '3',
-        description: '房租',
+        description: 'Rent',
         amount: -3000,
         type: 'expense',
-        category: '住房',
+        category: 'Housing',
         date: '2024-01-03',
         createdAt: '2024-01-03T00:00:00Z',
         updatedAt: '2024-01-03T00:00:00Z'
@@ -36,15 +36,15 @@ let transactions = [
 ];
 let nextId = 4;
 class TransactionService {
-    // 获取所有交易
+    // Get all transactions
     static getAllTransactions() {
         return transactions.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
     }
-    // 根据ID获取交易
+    // Get transaction by ID
     static getTransactionById(id) {
         return transactions.find(t => t.id === id) || null;
     }
-    // 创建新交易
+    // Create new transaction
     static createTransaction(data) {
         const now = new Date().toISOString();
         const newTransaction = {
@@ -57,7 +57,7 @@ class TransactionService {
         nextId++;
         return newTransaction;
     }
-    // 更新交易
+    // Update transaction
     static updateTransaction(id, data) {
         const index = transactions.findIndex(t => t.id === id);
         if (index === -1)
@@ -65,13 +65,13 @@ class TransactionService {
         const updatedTransaction = {
             ...transactions[index],
             ...data,
-            id, // 确保ID不被覆盖
+            id, // Ensure ID is not overwritten
             updatedAt: new Date().toISOString()
         };
         transactions[index] = updatedTransaction;
         return updatedTransaction;
     }
-    // 删除交易
+    // Delete transaction
     static deleteTransaction(id) {
         const index = transactions.findIndex(t => t.id === id);
         if (index === -1)

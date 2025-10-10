@@ -41,7 +41,7 @@ const fs = __importStar(require("fs"));
 const csv_parser_1 = __importDefault(require("csv-parser"));
 const XLSX = __importStar(require("xlsx"));
 class FileParserService {
-    // 解析CSV文件
+    // Parse CSV file
     static async parseCSV(filePath, cardName) {
         return new Promise((resolve, reject) => {
             const results = [];
@@ -79,30 +79,30 @@ class FileParserService {
             return results;
         }
         catch (error) {
-            throw new Error(`Excel解析失败: ${error}`);
+            throw new Error(`Excel parsing failed: ${error}`);
         }
     }
-    // 映射CSV行到交易对象
+    // Map CSV row to transaction object
     static mapCSVRowToTransaction(row, cardName) {
-        // 调试：打印原始行数据
-        console.log('解析行数据:', JSON.stringify(row, null, 2));
-        // 尝试不同的列名组合
+        // Debug: print raw row data
+        console.log('Parsing row data:', JSON.stringify(row, null, 2));
+        // Try different column name combinations
         const possibleMappings = [
-            // 用户指定的格式 (优先级最高)
+            // User-specified format (highest priority)
             { date: 'date', description: 'name', amount: 'amount' },
             { date: 'Date', description: 'Name', amount: 'Amount' },
             { date: 'DATE', description: 'NAME', amount: 'AMOUNT' },
-            // 标准银行格式
+            // Standard bank format
             { date: '日期', description: '描述', amount: '金额' },
             { date: 'Date', description: 'Description', amount: 'Amount' },
             { date: '交易日期', description: '交易描述', amount: '交易金额' },
             { date: 'date', description: 'description', amount: 'amount' },
             { date: 'DATE', description: 'DESCRIPTION', amount: 'AMOUNT' },
-            // 信用卡格式
+            // Credit card format
             { date: '交易时间', description: '商户名称', amount: '交易金额' },
             { date: '消费日期', description: '消费商户', amount: '消费金额' },
             { date: '记账日期', description: '摘要', amount: '金额' },
-            // 更多可能的列名
+            // More possible column names
             { date: '时间', description: '内容', amount: '费用' },
             { date: 'Time', description: 'Content', amount: 'Cost' },
             { date: '交易日期', description: '交易内容', amount: '交易金额' },

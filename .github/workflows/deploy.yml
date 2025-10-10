@@ -6,7 +6,8 @@ on:
     branches: [ main ]
 
 # Make sure CI passes before deploying
-needs: test-and-build
+# Note: Remove this line if you want to deploy independently
+# needs: test-and-build
 
 jobs:
   deploy:

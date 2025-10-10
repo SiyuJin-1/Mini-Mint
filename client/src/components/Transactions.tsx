@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { Plus, Search, Filter, Edit, Trash2, Loader } from 'lucide-react'
+import { Plus, Search, Edit, Trash2, Loader } from 'lucide-react'
 import { transactionAPI } from '../services/api'
 
 interface Transaction {

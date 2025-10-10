@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Upload, FileText, Brain, CheckCircle, AlertCircle, Loader, X, Eye } from 'lucide-react'
-import { transactionAPI } from '../services/api'
+// import { transactionAPI } from '../services/api'
 
 interface ParsedTransaction {
   description: string
@@ -205,7 +205,7 @@ const FileUpload: React.FC = () => {
       console.log('Import result:', result)
 
       if (result.success) {
-        const { successCount, duplicateCount, errorCount, total } = result.data
+        const { successCount, duplicateCount, errorCount } = result.data
         setUploadStep({
           step: 'complete',
           message: `Import completed! Success: ${successCount}, Duplicates: ${duplicateCount}, Failed: ${errorCount}`,

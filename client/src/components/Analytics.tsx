@@ -157,7 +157,7 @@ const Analytics: React.FC = () => {
           </div>
           
           <div className="stats-grid">
-            {categoryStats.map((stat, index) => (
+            {categoryStats.map((stat) => (
               <div key={stat.category} className="stat-card">
                 <div className="stat-header">
                   <h4>{stat.category}</h4>
@@ -195,7 +195,7 @@ const Analytics: React.FC = () => {
           </div>
           
           <div className="stats-grid">
-            {cardStats.map((stat, index) => (
+            {cardStats.map((stat) => (
               <div key={stat.cardName} className="stat-card">
                 <div className="stat-header">
                   <h4>{stat.cardName}</h4>
@@ -233,7 +233,7 @@ const Analytics: React.FC = () => {
           </div>
           
           <div className="trends-container">
-            {monthlyTrends.map((trend, index) => (
+            {monthlyTrends.map((trend) => (
               <div key={trend.month} className="trend-card">
                 <div className="trend-header">
                   <h4>{trend.month}</h4>
@@ -299,7 +299,7 @@ const Analytics: React.FC = () => {
           <div className="confidence-distribution">
             <h4>Confidence Distribution</h4>
             <div className="confidence-bars">
-              {confidenceAnalysis.confidenceRanges.map((range, index) => (
+              {confidenceAnalysis.confidenceRanges.map((range) => (
                 <div key={range.range} className="confidence-bar">
                   <div className="bar-label">
                     <span>{range.range}</span>

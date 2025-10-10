@@ -6,7 +6,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.AIClassificationService = void 0;
 const openai_1 = __importDefault(require("openai"));
 class AIClassificationService {
-    // 初始化OpenAI客户端
+    // Initialize OpenAI client
     static initializeOpenAI() {
         if (!this.openai) {
             const apiKey = process.env.OPENAI_API_KEY;
@@ -17,7 +17,7 @@ class AIClassificationService {
             this.openai = new openai_1.default({ apiKey });
         }
     }
-    // 分类单个交易
+    // Classify single transaction
     static async classifyTransaction(transaction) {
         this.initializeOpenAI();
         if (!this.openai) {
@@ -30,7 +30,7 @@ class AIClassificationService {
                 messages: [
                     {
                         role: 'system',
-                        content: '你是一个专业的财务分类助手。请根据交易描述和金额，准确分类交易类型和类别。'
+                        content: 'You are a professional financial classification assistant. Please accurately classify transaction types and categories based on transaction descriptions and amounts.'
                     },
                     {
                         role: 'user',
@@ -44,78 +44,78 @@ class AIClassificationService {
             return result;
         }
         catch (error) {
-            console.error('AI分类失败:', error);
+            console.error('AI classification failed:', error);
             return this.fallbackClassification(transaction);
         }
     }
-    // 批量分类交易
+    // Batch classify transactions
     static async classifyTransactions(transactions) {
         const results = [];
-        // 限制并发请求数量
+        // Limit concurrent request count
         const batchSize = 5;
         for (let i = 0; i < transactions.length; i += batchSize) {
             const batch = transactions.slice(i, i + batchSize);
             const batchPromises = batch.map(transaction => this.classifyTransaction(transaction));
             const batchResults = await Promise.all(batchPromises);
             results.push(...batchResults);
-            // 添加延迟避免API限制
+            // Add delay to avoid API limits
             if (i + batchSize < transactions.length) {
                 await new Promise(resolve => setTimeout(resolve, 1000));
             }
         }
         return results;
     }
-    // 构建分类提示词
+    // Build classification prompt
     static buildClassificationPrompt(transaction) {
         return `
-请分析以下交易信息并分类：
+Please analyze the following transaction information and classify it:
 
-交易描述: ${transaction.description}
-交易金额: ${transaction.amount}
-交易日期: ${transaction.date}
+Transaction Description: ${transaction.description}
+Transaction Amount: ${transaction.amount}
+Transaction Date: ${transaction.date}
 
-请按以下格式返回结果：
-类型: income 或 expense
-类别: 具体的分类名称（如：餐饮、交通、购物、工资、投资等）
-置信度: 0-100之间的数字
-理由: 简短的分类理由
+Please return results in the following format:
+Type: income or expense
+Category: Specific category name (e.g., Food, Transportation, Shopping, Salary, Investment, etc.)
+Confidence: Number between 0-100
+Reasoning: Brief classification reason
 
-重要说明：
-- 金额逻辑：支出为正数，退款为负数，收入为正数
-- 如果描述包含"退款"、"返还"、"调整"等关键词，且金额为负数，类型为expense（退款）
-- 如果描述包含"工资"、"收入"、"奖金"、"存款"等关键词，类型为income
-- 如果描述包含"消费"、"购买"、"支付"等关键词，且金额为正数，类型为expense（支出）
-- 类别要具体且符合中国用户的消费习惯
-- 置信度表示分类的确定性程度
+Important Notes:
+- Amount logic: Expenses are positive, refunds are negative, income is positive
+- If description contains keywords like "refund", "return", "adjustment" and amount is negative, type is expense (refund)
+- If description contains keywords like "salary", "income", "bonus", "deposit", type is income
+- If description contains keywords like "purchase", "payment", "shopping" and amount is positive, type is expense (expenditure)
+- Categories should be specific and match common user spending habits
+- Confidence indicates the certainty level of classification
 `;
     }
-    // 解析AI响应
+    // Parse AI response
     static parseAIResponse(response) {
         try {
             const lines = response.split('\n').map(line => line.trim()).filter(line => line);
             let type = 'expense';
-            let category = '其他';
+            let category = 'Other';
             let confidence = 80;
-            let reasoning = 'AI分析';
+            let reasoning = 'AI Analysis';
             for (const line of lines) {
-                if (line.startsWith('类型:')) {
-                    const typeStr = line.replace('类型:', '').trim().toLowerCase();
-                    if (typeStr.includes('income') || typeStr.includes('收入')) {
+                if (line.startsWith('Type:')) {
+                    const typeStr = line.replace('Type:', '').trim().toLowerCase();
+                    if (typeStr.includes('income')) {
                         type = 'income';
                     }
                 }
-                else if (line.startsWith('类别:')) {
-                    category = line.replace('类别:', '').trim();
+                else if (line.startsWith('Category:')) {
+                    category = line.replace('Category:', '').trim();
                 }
-                else if (line.startsWith('置信度:')) {
-                    const confStr = line.replace('置信度:', '').trim();
+                else if (line.startsWith('Confidence:')) {
+                    const confStr = line.replace('Confidence:', '').trim();
                     const conf = parseInt(confStr);
                     if (!isNaN(conf) && conf >= 0 && conf <= 100) {
                         confidence = conf;
                     }
                 }
-                else if (line.startsWith('理由:')) {
-                    reasoning = line.replace('理由:', '').trim();
+                else if (line.startsWith('Reasoning:')) {
+                    reasoning = line.replace('Reasoning:', '').trim();
                 }
             }
             return {
@@ -126,73 +126,73 @@ class AIClassificationService {
             };
         }
         catch (error) {
-            console.error('解析AI响应失败:', error);
+            console.error('Failed to parse AI response:', error);
             return this.fallbackClassification({ description: '', amount: 0, date: '', rawData: {} });
         }
     }
-    // 备用分类逻辑（当AI不可用时）
+    // Fallback classification logic (when AI is unavailable)
     static fallbackClassification(transaction) {
         const description = transaction.description.toLowerCase();
         const amount = transaction.amount;
-        // 基于关键词的分类
-        const incomeKeywords = ['工资', 'salary', '奖金', 'bonus', '收入', 'income', '存款', 'deposit', '利息', 'interest'];
-        const refundKeywords = ['退款', 'refund', '返还', 'return', '调整', 'adjustment', '撤销', 'reversal'];
-        const expenseKeywords = ['消费', '购买', '支付', 'payment', '购物', 'shopping', '餐饮', 'food'];
+        // Classification based on keywords
+        const incomeKeywords = ['salary', 'bonus', 'income', 'deposit', 'interest'];
+        const refundKeywords = ['refund', 'return', 'adjustment', 'reversal'];
+        const expenseKeywords = ['purchase', 'payment', 'shopping', 'food', 'restaurant'];
         let type = 'expense';
-        let category = '其他';
+        let category = 'Other';
         let confidence = 60;
-        // 判断收入还是支出（基于新的金额逻辑）
+        // Determine income or expense (based on new amount logic)
         if (incomeKeywords.some(keyword => description.includes(keyword))) {
             type = 'income';
-            if (description.includes('工资') || description.includes('salary')) {
-                category = '工资';
+            if (description.includes('salary')) {
+                category = 'Salary';
             }
-            else if (description.includes('奖金') || description.includes('bonus')) {
-                category = '奖金';
+            else if (description.includes('bonus')) {
+                category = 'Bonus';
             }
-            else if (description.includes('利息') || description.includes('interest')) {
-                category = '利息';
+            else if (description.includes('interest')) {
+                category = 'Interest';
             }
             else {
-                category = '其他收入';
+                category = 'Other Income';
             }
             confidence = 85;
         }
         else if (refundKeywords.some(keyword => description.includes(keyword))) {
             type = 'expense';
-            category = '退款';
+            category = 'Refund';
             confidence = 90;
         }
         else {
-            // 普通支出
+            // Regular expenses
             type = 'expense';
-            // 基于描述分类支出
-            if (description.includes('餐饮') || description.includes('餐厅') || description.includes('food') || description.includes('restaurant')) {
-                category = '餐饮';
+            // Classify expenses based on description
+            if (description.includes('food') || description.includes('restaurant')) {
+                category = 'Food';
             }
-            else if (description.includes('交通') || description.includes('地铁') || description.includes('公交') || description.includes('gas') || description.includes('uber')) {
-                category = '交通';
+            else if (description.includes('gas') || description.includes('uber') || description.includes('transportation')) {
+                category = 'Transportation';
             }
-            else if (description.includes('购物') || description.includes('商场') || description.includes('超市') || description.includes('amazon') || description.includes('target')) {
-                category = '购物';
+            else if (description.includes('amazon') || description.includes('target') || description.includes('shopping')) {
+                category = 'Shopping';
             }
-            else if (description.includes('房租') || description.includes('住房') || description.includes('rent') || description.includes('mortgage')) {
-                category = '住房';
+            else if (description.includes('rent') || description.includes('mortgage') || description.includes('housing')) {
+                category = 'Housing';
             }
-            else if (description.includes('医疗') || description.includes('医院') || description.includes('medical') || description.includes('pharmacy')) {
-                category = '医疗';
+            else if (description.includes('medical') || description.includes('pharmacy') || description.includes('health')) {
+                category = 'Healthcare';
             }
-            else if (description.includes('娱乐') || description.includes('电影') || description.includes('游戏') || description.includes('entertainment')) {
-                category = '娱乐';
+            else if (description.includes('entertainment') || description.includes('movie') || description.includes('game')) {
+                category = 'Entertainment';
             }
-            else if (description.includes('保险') || description.includes('insurance')) {
-                category = '保险';
+            else if (description.includes('insurance')) {
+                category = 'Insurance';
             }
-            else if (description.includes('教育') || description.includes('education') || description.includes('school')) {
-                category = '教育';
+            else if (description.includes('education') || description.includes('school')) {
+                category = 'Education';
             }
             else {
-                category = '其他';
+                category = 'Other';
             }
             confidence = 70;
         }
@@ -200,7 +200,7 @@ class AIClassificationService {
             type,
             category,
             confidence,
-            reasoning: '基于关键词的自动分类'
+            reasoning: 'Automatic classification based on keywords'
         };
     }
 }
